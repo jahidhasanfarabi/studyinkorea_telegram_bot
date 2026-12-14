@@ -15,9 +15,13 @@ API = f"https://api.telegram.org/bot{TOKEN}"
 MENU = {
     "inline_keyboard": [
         [{"text": "🎓 Korea-te porashuna", "callback_data": "study"}],
-        [{"text": "💰 Tuition & khoroch", "callback_data": "cost"}],
+        [{"text": "📝 Apply korbo kivabe", "callback_data": "apply"}],
+        [{"text": "💰 Tuition & mashik khoroch", "callback_data": "cost"}],
+        [{"text": "🏆 Scholarship", "callback_data": "scholarship"}],
         [{"text": "🧑‍🍳 Part-time job", "callback_data": "job"}],
         [{"text": "🗣️ Korean vasha", "callback_data": "language"}],
+        [{"text": "❓ Sadharon proshno (FAQ)", "callback_data": "faq"}],
+        [{"text": "👤 Jahid somporke", "callback_data": "about"}],
         [{"text": "📩 Jahid-ke message", "callback_data": "contact"}],
     ]
 }
@@ -25,37 +29,95 @@ MENU = {
 TEXTS = {
     "welcome": (
         "Assalamu alaikum! 🇰🇷\n"
-        "Study in Korea bot-e shagotom. Ami Jahid, Seoul theke "
+        "Study in Korea bot-e shagotom. Ami Jahid, Seoul-e "
         "International Business porchi.\n\n"
+        "Bangladesh theke Korea-te porte ashte chao? "
         "Nicher menu theke jeta jante chao select koro:"
     ),
     "study": (
         "🎓 Korea-te porashuna\n\n"
-        "Bachelor-e sadharonoto IELTS 5.5+ lage English track-e. "
-        "University onujayi tuition alada. "
-        "Details jante Jahid-er Instagram follow koro."
+        "• Bachelor: 4 bochor, March (Spring) ar September (Fall) intake\n"
+        "• English track-e sadharonoto IELTS 5.5+ lage\n"
+        "• Korean track-e TOPIK lage, university onujayi level alada\n"
+        "• Masters: 2 bochor, English track onek university-te ache\n\n"
+        "Subject bachhar age nijer interest ar future plan miliye nao. "
+        "Shudhu shohoj bole subject nile pore koshto hobe."
+    ),
+    "apply": (
+        "📝 Apply korbo kivabe\n\n"
+        "1. University ar subject select koro\n"
+        "2. IELTS / TOPIK score ready rakho\n"
+        "3. Certificate, transcript, passport, bank statement sajao\n"
+        "4. University-r online application-e apply koro\n"
+        "5. Admission pele tuition fee diye COA (Certificate of Admission) nao\n"
+        "6. COA diye Korean Embassy-te D-2 student visa-r apply koro\n\n"
+        "Sothik document list university ar embassy-r official notice theke "
+        "check kore nio, karon niyom bodlate pare."
     ),
     "cost": (
-        "💰 Tuition & khoroch\n\n"
-        "Seoul-e student life-e mashik khoroch, basha vara, khawa "
-        "shob miliye hisab kore cholte hoy. "
-        "Sothik hisab university ar elaka onujayi bodlay."
+        "💰 Tuition & mashik khoroch\n\n"
+        "Tuition university onujayi onek alada — national university kom, "
+        "private university beshi. Scholarship pele onek kome jay.\n\n"
+        "Seoul-e mashik khoroch (basha, khawa, transport) elaka ar "
+        "lifestyle onujayi bodlay. Prothom dike taka-poysha niye koshto "
+        "hote pare, tai ashar age ontoto koyek masher khoroch haate rakho.\n\n"
+        "Karor kothay na, university-r official tuition page dekhe hisab koro."
+    ),
+    "scholarship": (
+        "🏆 Scholarship\n\n"
+        "• GKS (Global Korea Scholarship): shorkari scholarship, "
+        "tuition + mashik vata, kintu competition onek beshi\n"
+        "• University scholarship: IELTS/TOPIK score ar result valo hole "
+        "tuition-e 30%-100% porjonto char pawa jay, university onujayi alada\n"
+        "• Porer semester theke GPA valo rakhle scholarship cholte thake\n\n"
+        "Tip: IELTS score joto valo, scholarship toto beshi."
     ),
     "job": (
         "🧑‍🍳 Part-time job\n\n"
-        "Student visa-te niyom mene part-time job kora jay. "
-        "Restaurant, factory, shop — onek rokom kaj ache. "
-        "Discipline-i shobcheye boro kotha: kokhono late kora jabe na."
+        "Student visa-te niyom mene part-time job kora jay — "
+        "university ar immigration-er permission lage, ghonta-r limit ache.\n\n"
+        "Ami nije restaurant, factory, hanbok rental shop-e kaj korechi. "
+        "Prothom kaj chilo hanger factory-te, khub porishromer chilo.\n\n"
+        "Amar shikkha: discipline-i shob. Kokhono late kora jabe na, "
+        "ar shob kaj-i boro kaj."
     ),
     "language": (
         "🗣️ Korean vasha\n\n"
-        "Prothome kothin lagleo basic shikhe fela jay. "
-        "King Sejong Institute-er boi diye shuru korte paro."
+        "Prothome onek jhamela hoy, kintu aste aste basic shikhe fela jay. "
+        "Ami King Sejong Institute-er boi 3A porjonto porechi.\n\n"
+        "• Protidin olpo olpo kore shikho\n"
+        "• Kajer jaygay Korean bolte chesta koro\n"
+        "• TOPIK thakle scholarship ar job, dutotei subidha"
+    ),
+    "faq": (
+        "❓ Sadharon proshno\n\n"
+        "Q: IELTS chara ki jawa jay?\n"
+        "A: Korean track-e TOPIK diye jawa jay. English track-e IELTS lage.\n\n"
+        "Q: Part-time job kore ki tuition chalano jay?\n"
+        "A: Koshto kore somvob, kintu prothom dike haate taka rakha uchit.\n\n"
+        "Q: Korea-te thanda kemon?\n"
+        "A: Prothom snowfall sopner moto sundor. Kintu shit-e prochondo "
+        "thanda pore, prostuti niye esho.\n\n"
+        "Q: Porashuna seshe ki thaka jay?\n"
+        "A: Job pele work visa-te jawar poth ache. Skill ar vasha, "
+        "dutai lagbe."
+    ),
+    "about": (
+        "👤 Jahid somporke\n\n"
+        "Bangladesh-e pharmacy-te salesman hisebe kaj kortam. "
+        "Kabi Nazrul Government College-e Geography and Environment-e "
+        "honours portam, 3rd year-e thaka obosthay Korea-te ashi.\n\n"
+        "Ekhon Daejin University-te International Business porchi, "
+        "final year-e achi. Tin bochor sesh, duita semester baki.\n\n"
+        "Ei tin bochore shobcheye gorber muhurto: nijer takay "
+        "poribarer manusher shokh puron kora."
     ),
     "contact": (
         "📩 Jahid-ke message\n\n"
         "Instagram: @jahidhasanfarabi\n"
-        "Sekhane message korlei hobe."
+        "LinkedIn: Jahid Hasan\n\n"
+        "Proshno thakle Instagram-e message koro. "
+        "Study in Korea niye niyomito post kori sekhane."
     ),
 }
 
