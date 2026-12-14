@@ -2,7 +2,7 @@
 """Study in Korea Telegram bot (@studyinkorea_jahid_bot).
 
 Reads the bot token from the TELEGRAM_BOT_TOKEN environment variable.
-Long-polling: no webhook or public URL needed.
+Webhook mode for Render free tier: Telegram messages wake the service.
 """
 import json
 import os
@@ -94,9 +94,19 @@ def handle(update):
         send(chat_id, TEXTS.get(key, TEXTS["welcome"]), MENU)
 
 
-def health_server():
+def main():
     from http.server import BaseHTTPRequestHandler, HTTPServer
-    import threading
+
+    external = os.environ.get("RENDER_EXTERNAL_URL", "").rstrip("/")
+    if external:
+        # Point Telegram at this service. Telegram retries webhook
+        # deliveries, so a cold start delays the first reply instead
+        # of losing the message.
+        call("setWebhook", {"url": external + "/webhook",
+                            "allowed_updates": ["message", "callback_query"]})
+        print("Webhook set:", external + "/webhook", flush=True)
+    me = call("getMe")["result"]
+    print(f"Bot running: @{me['username']}", flush=True)
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
@@ -104,31 +114,23 @@ def health_server():
             self.end_headers()
             self.wfile.write(b"Study in Korea bot is running")
 
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length", 0))
+            body = self.rfile.read(length) if length else b"{}"
+            # Answer Telegram first, then handle, so it does not retry
+            # while we send the reply.
+            self.send_response(200)
+            self.end_headers()
+            try:
+                handle(json.loads(body))
+            except Exception as exc:
+                print("webhook error:", exc, flush=True)
+
         def log_message(self, *args):
             pass
 
     port = int(os.environ.get("PORT", "10000"))
-    server = HTTPServer(("0.0.0.0", port), Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-
-
-def main():
-    health_server()
-    me = call("getMe")["result"]
-    print(f"Bot running: @{me['username']}", flush=True)
-    offset = None
-    while True:
-        try:
-            params = {"timeout": 30}
-            if offset is not None:
-                params["offset"] = offset
-            updates = call("getUpdates", params).get("result", [])
-            for update in updates:
-                offset = update["update_id"] + 1
-                handle(update)
-        except Exception as exc:  # keep polling through transient errors
-            print("poll error:", exc, flush=True)
-            time.sleep(5)
+    HTTPServer(("0.0.0.0", port), Handler).serve_forever()
 
 
 if __name__ == "__main__":
