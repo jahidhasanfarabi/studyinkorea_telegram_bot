@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: studyinkorea-telegram-bot
+    runtime: python
+    plan: free
+    buildCommand: ""
+    startCommand: python3 bot.py
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
