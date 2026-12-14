@@ -12,112 +12,253 @@ import urllib.request
 TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 API = f"https://api.telegram.org/bot{TOKEN}"
 
-MENU = {
-    "inline_keyboard": [
-        [{"text": "🎓 Korea-te porashuna", "callback_data": "study"}],
-        [{"text": "📝 Apply korbo kivabe", "callback_data": "apply"}],
-        [{"text": "💰 Tuition & mashik khoroch", "callback_data": "cost"}],
-        [{"text": "🏆 Scholarship", "callback_data": "scholarship"}],
-        [{"text": "🧑‍🍳 Part-time job", "callback_data": "job"}],
-        [{"text": "🗣️ Korean vasha", "callback_data": "language"}],
-        [{"text": "❓ Sadharon proshno (FAQ)", "callback_data": "faq"}],
-        [{"text": "👤 Jahid somporke", "callback_data": "about"}],
-        [{"text": "📩 Jahid-ke message", "callback_data": "contact"}],
-    ]
+def kb(rows):
+    return {"inline_keyboard": [[{"text": text, "callback_data": data}] for text, data in rows]}
+
+BACK = kb([("🏠 Main Menu", "home")])
+
+MENU = kb([
+    ("🎓 University & Admission", "university"),
+    ("🛂 Visa & Documents", "visa"),
+    ("💰 Tuition & Khoroch", "cost"),
+    ("🏆 Scholarship", "scholarship"),
+    ("🧑‍🍳 Part-time Job", "job"),
+    ("🏠 Korea-te Jibon", "life"),
+    ("🗣️ Korean Vasha & TOPIK", "language"),
+    ("❓ FAQ", "faq"),
+    ("📩 Contact", "contact"),
+])
+
+SUBMENUS = {
+    "university": kb([
+        ("Bachelor Admission", "uni_bachelor"),
+        ("Masters Admission", "uni_masters"),
+        ("English Track vs Korean Track", "uni_track"),
+        ("Apply korar steps", "uni_apply"),
+        ("🏠 Main Menu", "home"),
+    ]),
+    "visa": kb([
+        ("D-2 Student Visa", "visa_d2"),
+        ("Documents list", "visa_docs"),
+        ("Bank statement", "visa_bank"),
+        ("Visa extension & ARC", "visa_arc"),
+        ("🏠 Main Menu", "home"),
+    ]),
+    "cost": kb([
+        ("Tuition fee", "cost_tuition"),
+        ("Mashik khoroch", "cost_monthly"),
+        ("Basha vara", "cost_housing"),
+        ("Prothom ashar khoroch", "cost_first"),
+        ("🏠 Main Menu", "home"),
+    ]),
+    "job": kb([
+        ("Job korar niyom", "job_rules"),
+        ("Ki ki job pawa jay", "job_types"),
+        ("Income kemon", "job_income"),
+        ("🏠 Main Menu", "home"),
+    ]),
+    "life": kb([
+        ("Thaka-khawa", "life_living"),
+        ("Transport", "life_transport"),
+        ("Weather & thanda", "life_weather"),
+        ("Health insurance", "life_health"),
+        ("🏠 Main Menu", "home"),
+    ]),
 }
 
 TEXTS = {
     "welcome": (
         "Assalamu alaikum! 🇰🇷\n"
-        "Study in Korea bot-e shagotom. Ami Jahid, Seoul-e "
-        "International Business porchi.\n\n"
-        "Bangladesh theke Korea-te porte ashte chao? "
-        "Nicher menu theke jeta jante chao select koro:"
+        "Study in Korea bot-e shagotom.\n\n"
+        "Bangladesh theke Korea-te porte ashar shob tothyo ekhane pabe — "
+        "university, visa, khoroch, scholarship, part-time job, shob.\n\n"
+        "Nicher menu theke select koro:"
     ),
-    "study": (
-        "🎓 Korea-te porashuna\n\n"
-        "• Bachelor: 4 bochor, March (Spring) ar September (Fall) intake\n"
-        "• English track-e sadharonoto IELTS 5.5+ lage\n"
-        "• Korean track-e TOPIK lage, university onujayi level alada\n"
-        "• Masters: 2 bochor, English track onek university-te ache\n\n"
-        "Subject bachhar age nijer interest ar future plan miliye nao. "
-        "Shudhu shohoj bole subject nile pore koshto hobe."
+    "university": "🎓 University & Admission\n\nKonta jante chao?",
+    "visa": "🛂 Visa & Documents\n\nKonta jante chao?",
+    "cost": "💰 Tuition & Khoroch\n\nKonta jante chao?",
+    "job": "🧑‍🍳 Part-time Job\n\nKonta jante chao?",
+    "life": "🏠 Korea-te Jibon\n\nKonta jante chao?",
+    "uni_bachelor": (
+        "🎓 Bachelor Admission\n\n"
+        "• Meyad: 4 bochor\n"
+        "• Intake: March (Spring) ar September (Fall)\n"
+        "• HSC / A-level sesh thakte hobe\n"
+        "• English track: IELTS 5.5+ sadharonoto lage\n"
+        "• Korean track: TOPIK lage, level university onujayi alada"
     ),
-    "apply": (
-        "📝 Apply korbo kivabe\n\n"
+    "uni_masters": (
+        "🎓 Masters Admission\n\n"
+        "• Meyad: 2 bochor\n"
+        "• Bachelor degree thakte hobe\n"
+        "• English track onek university-te ache, IELTS 5.5-6.5 lage\n"
+        "• Korean track-e TOPIK 3-4 lage sadharonoto"
+    ),
+    "uni_track": (
+        "🎓 English Track vs Korean Track\n\n"
+        "English track: class English-e, IELTS lage. "
+        "Subject simito, beshirvag Business, Engineering, IT.\n\n"
+        "Korean track: class Korean-e, TOPIK lage. "
+        "Subject onek beshi, scholarship-o beshi pawa jay.\n\n"
+        "Korea-te long-term thakte chaile Korean shikha khub joruri, "
+        "track jeta-i hok."
+    ),
+    "uni_apply": (
+        "📝 Apply korar steps\n\n"
         "1. University ar subject select koro\n"
         "2. IELTS / TOPIK score ready rakho\n"
         "3. Certificate, transcript, passport, bank statement sajao\n"
         "4. University-r online application-e apply koro\n"
-        "5. Admission pele tuition fee diye COA (Certificate of Admission) nao\n"
-        "6. COA diye Korean Embassy-te D-2 student visa-r apply koro\n\n"
-        "Sothik document list university ar embassy-r official notice theke "
-        "check kore nio, karon niyom bodlate pare."
+        "5. Admission pele tuition diye COA nao\n"
+        "6. COA diye Embassy-te D-2 visa apply koro\n\n"
+        "Document list university ar embassy-r official notice theke "
+        "check kore nio."
     ),
-    "cost": (
-        "💰 Tuition & mashik khoroch\n\n"
-        "Tuition university onujayi onek alada — national university kom, "
-        "private university beshi. Scholarship pele onek kome jay.\n\n"
-        "Seoul-e mashik khoroch (basha, khawa, transport) elaka ar "
-        "lifestyle onujayi bodlay. Prothom dike taka-poysha niye koshto "
-        "hote pare, tai ashar age ontoto koyek masher khoroch haate rakho.\n\n"
-        "Karor kothay na, university-r official tuition page dekhe hisab koro."
+    "visa_d2": (
+        "🛂 D-2 Student Visa\n\n"
+        "University-te admission pawar por COA (Certificate of Admission) "
+        "diye Korean Embassy, Dhaka-te D-2 visa-r apply korte hoy.\n\n"
+        "Visa pele Korea eshe ARC (Alien Registration Card) banate hoy, "
+        "eta-i tomar ID card Korea-te."
+    ),
+    "visa_docs": (
+        "🛂 Documents list (sadharonoto)\n\n"
+        "• Passport\n"
+        "• Certificate & transcript (attested)\n"
+        "• IELTS / TOPIK certificate\n"
+        "• Bank statement\n"
+        "• Family relation certificate\n"
+        "• Photo\n\n"
+        "Exact list university ar embassy onujayi bodlay. "
+        "Official notice check kore sajio."
+    ),
+    "visa_bank": (
+        "🏦 Bank statement\n\n"
+        "Visa-r jonno bank-e nirdisto poriman taka dekhate hoy, "
+        "poriman university ar visa type onujayi alada.\n\n"
+        "Taka ta nijer ba baba-ma-r account-e thakte hoy sadharonoto. "
+        "Apply korar age university theke exact amount jene nio."
+    ),
+    "visa_arc": (
+        "🪪 Visa extension & ARC\n\n"
+        "Korea ashar por 90 diner moddhe ARC banate hoy.\n\n"
+        "Visa extension proti bochor ba semester onujayi korte hoy. "
+        "Result, attendance ar bank balance valo thakle extension shohoj hoy."
+    ),
+    "cost_tuition": (
+        "💰 Tuition fee\n\n"
+        "National university-te tuition kom, private-e beshi. "
+        "Semester onujayi dite hoy.\n\n"
+        "Scholarship pele 30%-100% porjonto kome jete pare. "
+        "University-r official tuition page dekhe hisab koro, "
+        "karor mukher kothay na."
+    ),
+    "cost_monthly": (
+        "💰 Mashik khoroch\n\n"
+        "Basha, khawa, transport, phone — shob miliye Seoul-e "
+        "mashik khoroch elaka ar lifestyle onujayi bodlay.\n\n"
+        "Ranna kore khele khoroch onek kome. "
+        "Prothom dike haate koyek masher khoroch rekhe esho."
+    ),
+    "cost_housing": (
+        "🏠 Basha vara\n\n"
+        "• Dormitory: university-r vitor, sosta, kintu seat simito\n"
+        "• Goshiwon: choto room, ekjon er jonno, sosta\n"
+        "• One-room: alada basha, deposit lage\n\n"
+        "Seoul-e vara beshi, Seoul-er baire kom."
+    ),
+    "cost_first": (
+        "✈️ Prothom ashar khoroch\n\n"
+        "• Application fee\n"
+        "• Prothom semester tuition\n"
+        "• Visa fee\n"
+        "• Plane ticket\n"
+        "• Prothom koyek masher thaka-khawa\n\n"
+        "Shob miliye boro ekta amount lage. "
+        "Hisab kore, prostuti niye esho."
     ),
     "scholarship": (
         "🏆 Scholarship\n\n"
-        "• GKS (Global Korea Scholarship): shorkari scholarship, "
-        "tuition + mashik vata, kintu competition onek beshi\n"
-        "• University scholarship: IELTS/TOPIK score ar result valo hole "
-        "tuition-e 30%-100% porjonto char pawa jay, university onujayi alada\n"
-        "• Porer semester theke GPA valo rakhle scholarship cholte thake\n\n"
+        "• GKS: Korean shorkarer scholarship, tuition + mashik vata. "
+        "Competition onek beshi.\n"
+        "• University scholarship: IELTS/TOPIK score ar result onujayi "
+        "tuition-e char.\n"
+        "• GPA valo rakhle porer semester-eo scholarship thake.\n\n"
         "Tip: IELTS score joto valo, scholarship toto beshi."
     ),
-    "job": (
-        "🧑‍🍳 Part-time job\n\n"
-        "Student visa-te niyom mene part-time job kora jay — "
-        "university ar immigration-er permission lage, ghonta-r limit ache.\n\n"
-        "Ami nije restaurant, factory, hanbok rental shop-e kaj korechi. "
-        "Prothom kaj chilo hanger factory-te, khub porishromer chilo.\n\n"
-        "Amar shikkha: discipline-i shob. Kokhono late kora jabe na, "
-        "ar shob kaj-i boro kaj."
+    "job_rules": (
+        "🧑‍🍳 Job korar niyom\n\n"
+        "D-2 visa-te part-time job korte university ar immigration-er "
+        "permission lage. Saptahik ghonta-r limit ache, "
+        "TOPIK thakle beshi ghonta pawa jay.\n\n"
+        "Permission chara kaj korle visa batil hote pare. "
+        "Niyom mene kaj koro."
+    ),
+    "job_types": (
+        "🧑‍🍳 Ki ki job pawa jay\n\n"
+        "• Restaurant / cafe\n"
+        "• Convenience store\n"
+        "• Factory\n"
+        "• Delivery / warehouse\n"
+        "• Shop / rental shop\n\n"
+        "Korean vasha janle valo job pawa shohoj hoy."
+    ),
+    "job_income": (
+        "💵 Income kemon\n\n"
+        "Korea-te minimum wage proti bochor bare. "
+        "Part-time job kore mashik khoroch chalano somvob, "
+        "kintu porashuna ar kaj, dutai balance korte hobe.\n\n"
+        "Discipline-i shob: kokhono late kora jabe na, "
+        "shob kaj-i boro kaj."
+    ),
+    "life_living": (
+        "🏠 Thaka-khawa\n\n"
+        "Halal khabar Seoul-e pawa jay, Itaewon elakay onek halal shop ache. "
+        "Ranna kore khele taka bache.\n\n"
+        "Bangladeshi community-o ache, prothom dike help pabe."
+    ),
+    "life_transport": (
+        "🚇 Transport\n\n"
+        "Seoul-e metro ar bus khub valo. T-money card diye shob chole.\n"
+        "Student-der jonno transport khoroch mashik hisabe dhore rakho."
+    ),
+    "life_weather": (
+        "❄️ Weather & thanda\n\n"
+        "Shit-e prochondo thanda, snowfall hoy — prothombar dekhle "
+        "sopner moto lage. Gorom kapor prostuti niye esho.\n\n"
+        "Grishmo gorom ar veja, borshay brishti beshi."
+    ),
+    "life_health": (
+        "🏥 Health insurance\n\n"
+        "Student-der jonno health insurance badhyotamulok, "
+        "proti mashe bill ashe. Hospital-e gele insurance-e "
+        "khoroch onek kome jay.\n\n"
+        "Bill somoy moto diye dio, na hole visa extension-e problem hobe."
     ),
     "language": (
-        "🗣️ Korean vasha\n\n"
-        "Prothome onek jhamela hoy, kintu aste aste basic shikhe fela jay. "
-        "Ami King Sejong Institute-er boi 3A porjonto porechi.\n\n"
-        "• Protidin olpo olpo kore shikho\n"
-        "• Kajer jaygay Korean bolte chesta koro\n"
-        "• TOPIK thakle scholarship ar job, dutotei subidha"
+        "🗣️ Korean Vasha & TOPIK\n\n"
+        "• TOPIK: Korean vasha porikkha, level 1-6\n"
+        "• King Sejong Institute-er boi diye shuru korte paro\n"
+        "• TOPIK thakle scholarship, job, visa — shob jaygay subidha\n\n"
+        "Protidin olpo olpo kore shikho. Prothome kothin, "
+        "aste aste shohoj hoye jay."
     ),
     "faq": (
-        "❓ Sadharon proshno\n\n"
-        "Q: IELTS chara ki jawa jay?\n"
-        "A: Korean track-e TOPIK diye jawa jay. English track-e IELTS lage.\n\n"
-        "Q: Part-time job kore ki tuition chalano jay?\n"
-        "A: Koshto kore somvob, kintu prothom dike haate taka rakha uchit.\n\n"
-        "Q: Korea-te thanda kemon?\n"
-        "A: Prothom snowfall sopner moto sundor. Kintu shit-e prochondo "
-        "thanda pore, prostuti niye esho.\n\n"
-        "Q: Porashuna seshe ki thaka jay?\n"
-        "A: Job pele work visa-te jawar poth ache. Skill ar vasha, "
-        "dutai lagbe."
-    ),
-    "about": (
-        "👤 Jahid somporke\n\n"
-        "Bangladesh-e pharmacy-te salesman hisebe kaj kortam. "
-        "Kabi Nazrul Government College-e Geography and Environment-e "
-        "honours portam, 3rd year-e thaka obosthay Korea-te ashi.\n\n"
-        "Ekhon Daejin University-te International Business porchi, "
-        "final year-e achi. Tin bochor sesh, duita semester baki.\n\n"
-        "Ei tin bochore shobcheye gorber muhurto: nijer takay "
-        "poribarer manusher shokh puron kora."
+        "❓ FAQ\n\n"
+        "Q: IELTS chara jawa jay?\n"
+        "A: Korean track-e TOPIK diye jawa jay.\n\n"
+        "Q: Part-time kore tuition chalano jay?\n"
+        "A: Koshto kore somvob, tobe haate taka rekhe asha uchit.\n\n"
+        "Q: Porashuna seshe thaka jay?\n"
+        "A: Job pele work visa-r poth ache. Skill ar vasha lagbe.\n\n"
+        "Q: Family ana jay?\n"
+        "A: Student visa-te sadharonoto na. Work visa pele somvob."
     ),
     "contact": (
-        "📩 Jahid-ke message\n\n"
+        "📩 Contact\n\n"
         "Instagram: @jahidhasanfarabi\n"
-        "LinkedIn: Jahid Hasan\n\n"
-        "Proshno thakle Instagram-e message koro. "
-        "Study in Korea niye niyomito post kori sekhane."
+        "Study in Korea niye niyomito post kori sekhane.\n\n"
+        "Proshno thakle Instagram-e message koro."
     ),
 }
 
@@ -153,7 +294,12 @@ def handle(update):
         chat_id = cb["message"]["chat"]["id"]
         key = cb.get("data", "")
         call("answerCallbackQuery", {"callback_query_id": cb["id"]})
-        send(chat_id, TEXTS.get(key, TEXTS["welcome"]), MENU)
+        if key == "home":
+            send(chat_id, TEXTS["welcome"], MENU)
+        elif key in SUBMENUS:
+            send(chat_id, TEXTS[key], SUBMENUS[key])
+        else:
+            send(chat_id, TEXTS.get(key, TEXTS["welcome"]), BACK)
 
 
 def main():
